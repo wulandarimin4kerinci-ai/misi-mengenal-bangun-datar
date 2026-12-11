@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misi Mengenal Bangun Datar - MPI Matematika</title>
+    <!-- Tailwind CSS untuk tata letak responsif dan modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
+
+        :root {
+            --bg-primary: #f0f7ff;
+            --card-bg: #ffffff;
+            --accent-blue: #3b82f6;
+            --accent-amber: #f59e0b;
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --accent-purple: #8b5cf6;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-primary);
+            background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Kustomisasi tombol ala game edukasi yang taktil */
+        .btn-tactile {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-tactile:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        /* Animasi objek melayang lembut */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Animasi getar saat jawaban salah */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Animasi membesar saat jawaban benar */
+        @keyframes pop {
+            0% { transform: scale(0.95); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.35s ease-out;
+        }
+
+        /* Area Kanvas Grid Geometris */
+        .geo-grid {
+            background-color: #ffffff;
+            background-image: 
+                linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+                linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Styling Drag & Drop */
+        .draggable-item {
+            cursor: grab;
+            touch-action: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .draggable-item:active {
+            cursor: grabbing;
+            transform: scale(1.08);
+            z-index: 50;
+        }
+        .drop-zone {
+            transition: all 0.25s ease;
+        }
+        .drop-zone.drag-over {
+            background-color: #dbeafe;
+            border-color: #2563eb;
+            transform: scale(1.02);
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+            border: 2px solid white;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- ==================== HEADER & NAVIGASI ALUR ==================== -->
+    <header class="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-40 border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo & Judul -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <polygon points="12 2 22 20 2 20" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-800 leading-tight">Misi Bangun Datar</h1>
+                    <p class="text-xs text-slate-500 font-semibold">Media Pembelajaran Interaktif • TPACK</p>
+                </div>
+            </div>
+
+            <!-- Stepper Alur Pembelajaran -->
+            <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto py-1" aria-label="Alur Pembelajaran">
+                <button onclick="navigateTo('intro')" id="nav-intro" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all bg-blue-600 text-white shadow-sm">
+                    <span>🚀</span> <span class="hidden sm:inline">Misi</span>
+                </button>
+                <span class="text-slate-300 font-bold">→</span>
+                <button onclick="navigateTo('explore')" id="nav-explore" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <span>🔍</span> <span>Eksplorasi</span>
+                </button>
+                <span class="text-slate-300 font-bold">→</span>
+                <button onclick="navigateTo('practice')" id="nav-practice" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <span>📐</span> <span>Praktik</span>
+                </button>
+                <span class="text-slate-300 font-bold">→</span>
+                <button onclick="navigateTo('classify')" id="nav-classify" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <span>🗂️</span> <span>Klasifikasi</span>
+                </button>
+                <span class="text-slate-300 font-bold">→</span>
+                <button onclick="navigateTo('quiz')" id="nav-quiz" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <span>🏆</span> <span>Kuis</span>
+                </button>
+            </nav>
+
+            <!-- Kontrol Suara & Bantuan -->
+            <div class="flex items-center gap-2">
+                <button id="sound-toggle" onclick="toggleSound()" title="Suara Efek" class="p-2.5 rounded-xl bg-amber-100 text-amber-700 hover:bg-amber-200 transition font-bold text-sm flex items-center gap-1">
+                    <span id="sound-icon">🔊</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- 0. HALAMAN PEMBUKA / BRIEFING MISI -->
+        <section id="stage-intro" class="stage-section">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 p-6 sm:p-10 text-white text-center relative overflow-hidden">
+                    <!-- Dekorasi Geometri Latar -->
+                    <div class="absolute top-4 left-6 opacity-20 animate-float">
+                        <svg width="64" height="64" viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="70" rx="8" fill="white"/></svg>
+                    </div>
+                    <div class="absolute bottom-4 right-8 opacity-20 animate-float" style="animation-delay: 1s;">
+                        <svg width="72" height="72" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="white"/></svg>
+                    </div>
+
+                    <span class="inline-block px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-xs sm:text-sm font-bold tracking-wider uppercase mb-3">
+                        Petualangan Geometri • Offline Ready
+                    </span>
+                    <h2 class="text-3xl sm:text-5xl font-bold mb-3 drop-shadow-sm">Misi Mengenal Bangun Datar</h2>
+                    <p class="max-w-2xl mx-auto text-blue-100 text-base sm:text-lg">
+                        Jadilah Detektif Geometri! Amati, putar, perbesar, hitung sisi & sudut, serta kelompokkan berbagai bangun datar di sekitar kita.
+                    </p>
+                    <div class="mt-4 inline-flex flex-col items-center gap-1 px-5 py-2 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 text-white text-sm font-bold shadow-sm">
+                        <div class="flex items-center gap-2">
+                            <span>👩‍🏫</span>
+                            <span>Nama Guru : WULANDARI, S.Pd</span>
+                        </div>
+                        <div class="text-xs sm:text-sm text-blue-100 tracking-wide">
+                            MIN 4 KERINCI
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <!-- Tujuan Pembelajaran -->
+                    <div class="bg-blue-50 border-l-4 border-blue-500 rounded-2xl p-4 sm:p-5 mb-6 flex items-start gap-4">
+                        <div class="text-3xl">🎯</div>
+                        <div>
+                            <h3 class="font-bold text-blue-900 text-lg">Tujuan Pembelajaran</h3>
+                            <p class="text-blue-800 text-sm sm:text-base mt-1">
+                                Melalui eksplorasi objek interaktif dan latihan mandiri, kamu akan mampu <strong>mengidentifikasi jenis, jumlah sisi, jumlah sudut, dan sifat-sifat bangun datar</strong> dengan tepat.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 4 Tahapan Misi -->
+                    <h3 class="font-bold text-slate-700 text-lg mb-4 text-center">Peta Perjalanan Misimu:</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                        <div class="p-4 rounded-2xl border-2 border-slate-100 bg-slate-50/70 hover:border-blue-300 transition">
+                            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xl mb-3">1</div>
+                            <h4 class="font-bold text-slate-800 mb-1">🔍 Eksplorasi Objek</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Pilih bangun datar, putar 360°, perbesar ukuran, dan nyalakan sorotan sisi & titik sudut.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl border-2 border-slate-100 bg-slate-50/70 hover:border-amber-300 transition">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-xl mb-3">2</div>
+                            <h4 class="font-bold text-slate-800 mb-1">📐 Praktik Hitung</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Klik langsung setiap sisi dan titik sudut pada bangun datar untuk menghitung jumlahnya secara akurat.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl border-2 border-slate-100 bg-slate-50/70 hover:border-emerald-300 transition">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xl mb-3">3</div>
+                            <h4 class="font-bold text-slate-800 mb-1">🗂️ Klasifikasi Sifat</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Seret dan lepas (drag & drop) bangun datar ke dalam kotak kategori berdasarkan sifatnya.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl border-2 border-slate-100 bg-slate-50/70 hover:border-purple-300 transition">
+                            <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center font-bold text-xl mb-3">4</div>
+                            <h4 class="font-bold text-slate-800 mb-1">🏆 Kuis & Evaluasi</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Uji pemahamanmu dengan soal-soal interaktif dan dapatkan skor serta lencana Detektif Geometri!</p>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button onclick="startMission()" class="btn-tactile px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-lg sm:text-xl inline-flex items-center gap-3 shadow-lg">
+                            <span>Mulai Misi Sekarang</span>
+                            <span>🚀</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1. TAHAP EKSPLORASI (Pilih, Perbesar, Putar, Sorot Sifat) -->
+        <section id="stage-explore" class="stage-section hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-blue-600 bg-blue-100 px-3 py-1 rounded-full">Tahap 1 • Eksplorasi</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Laboratorium Bangun Datar</h2>
+                </div>
+                <p class="text-sm text-slate-600">Pilih bangun di kiri, lalu putar & perbesar untuk mengamati sifatnya!</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Panel Pilihan Bangun Datar (Kiri) -->
+                <div class="lg:col-span-3 bg-white rounded-3xl p-4 shadow-md border border-slate-100">
+                    <h3 class="font-bold text-slate-700 text-sm uppercase tracking-wider mb-3 px-1">Pilih Bangun Datar:</h3>
+                    <div id="shape-selector-list" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-2">
+                        <!-- Diisi otomatis via JS -->
+                    </div>
+                </div>
+
+                <!-- Area Kanvas Manipulasi Interaktif (Tengah) -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-md border border-slate-100 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-3">
+                        <span id="explore-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">Segiempat</span>
+                        <button onclick="resetExploreTransform()" class="text-xs font-bold text-slate-500 hover:text-blue-600 flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg">
+                            <span>↺</span> Reset Posisi
+                        </button>
+                    </div>
+
+                    <!-- Kanvas Geometri -->
+                    <div class="geo-grid rounded-2xl border-2 border-slate-200 h-72 sm:h-80 flex items-center justify-center relative overflow-hidden">
+                        <div id="explore-canvas-wrapper" class="transition-transform duration-150 flex items-center justify-center">
+                            <!-- SVG Bangun Datar dirender di sini -->
+                        </div>
+                        <div class="absolute bottom-2 right-3 bg-white/90 backdrop-blur px-2.5 py-1 rounded-lg text-xs font-bold text-slate-500 border border-slate-200">
+                            Skala: <span id="scale-label">100%</span> | Sudut Putar: <span id="rotate-label">0°</span>
+                        </div>
+                    </div>
+
+                    <!-- Kontrol Manipulasi (Slider & Toggle) -->
+                    <div class="mt-4 space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                                <span>🔍 Perbesar / Perkecil (Zoom)</span>
+                                <span id="zoom-val-text">1.0x</span>
+                            </div>
+                            <input type="range" id="zoom-slider" min="0.6" max="1.5" step="0.1" value="1" oninput="updateExploreTransform()" class="w-full">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                                <span>🔄 Putar Bangun (Rotasi)</span>
+                                <span id="rot-val-text">0°</span>
+                            </div>
+                            <input type="range" id="rotate-slider" min="0" max="360" step="15" value="0" oninput="updateExploreTransform()" class="w-full">
+                        </div>
+
+                        <div class="pt-1 flex flex-wrap gap-2">
+                            <button id="toggle-sides-btn" onclick="toggleFeature('sides')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold border-2 border-rose-500 bg-rose-500 text-white transition flex items-center justify-center gap-1.5">
+                                <span>📏</span> Sorot Sisi
+                            </button>
+                            <button id="toggle-vertices-btn" onclick="toggleFeature('vertices')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold border-2 border-amber-500 bg-amber-500 text-white transition flex items-center justify-center gap-1.5">
+                                <span>📍</span> Sorot Titik Sudut
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu Informasi & Sifat Bangun (Kanan) -->
+                <div class="lg:col-span-4 bg-white rounded-3xl p-5 shadow-md border border-slate-100 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <div id="info-icon-box" class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl font-bold">
+                                🟦
+                            </div>
+                            <div>
+                                <h3 id="info-title" class="text-2xl font-bold text-slate-800">Persegi</h3>
+                                <p id="info-subtitle" class="text-xs font-semibold text-slate-500">Bangun Datar Beraturan</p>
+                            </div>
+                        </div>
+
+                        <!-- Statistik Sisi & Sudut -->
+                        <div class="grid grid-cols-2 gap-3 my-4">
+                            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-center">
+                                <span class="text-xs font-bold text-rose-600 uppercase block">Jumlah Sisi</span>
+                                <span id="info-sides" class="text-3xl font-extrabold text-rose-700">4</span>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center">
+                                <span class="text-xs font-bold text-amber-600 uppercase block">Jumlah Sudut</span>
+                                <span id="info-vertices" class="text-3xl font-extrabold text-amber-700">4</span>
+                            </div>
+                        </div>
+
+                        <!-- Daftar Sifat Utama -->
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+                            <h4 class="font-bold text-slate-700 text-sm mb-2 flex items-center gap-1.5">
+                                <span>💡</span> Sifat-Sifat Utama:
+                            </h4>
+                            <ul id="info-properties" class="space-y-2 text-sm text-slate-600 list-disc pl-5">
+                                <!-- Diisi via JS -->
+                            </ul>
+                        </div>
+
+                        <!-- Contoh Benda Nyata -->
+                        <div class="mt-3 bg-emerald-50 rounded-2xl p-3 border border-emerald-200/80">
+                            <p class="text-xs text-emerald-800">
+                                <strong>🌍 Contoh di sekitar kita:</strong> <span id="info-examples">Papan catur, ubin keramik, roti tawar.</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <button onclick="navigateTo('practice')" class="btn-tactile mt-5 w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center justify-center gap-2">
+                        <span>Lanjut ke Praktik Hitung</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. TAHAP PRAKTIK (Menghitung Sisi & Titik Sudut Secara Interaktif) -->
+        <section id="stage-practice" class="stage-section hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100 px-3 py-1 rounded-full">Tahap 2 • Praktik Pengamatan</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Hitung Sisi & Titik Sudut!</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm">
+                        Tantangan <span id="practice-step-num" class="text-amber-600">1</span> dari <span id="practice-total-num">4</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Area Interaktif Klik Sisi & Sudut -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-5 shadow-md border border-slate-100 flex flex-col">
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 mb-4 flex items-center gap-3">
+                        <span class="text-2xl">👆</span>
+                        <p id="practice-instruction" class="text-sm font-bold text-amber-900">
+                            Klik semua garis SISI (tepi) dan titik SUDUT (pojok) pada bangun di bawah ini untuk menghitungnya!
+                        </p>
+                    </div>
+
+                    <div class="geo-grid rounded-2xl border-2 border-slate-200 h-80 flex items-center justify-center relative">
+                        <div id="practice-svg-container" class="w-full h-full flex items-center justify-center">
+                            <!-- SVG Interaktif dengan target klik sisi & sudut -->
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between mt-3 text-xs text-slate-500 font-semibold">
+                        <span>💡 Tips: Garis yang sudah diklik akan menyala hijau.</span>
+                        <button onclick="resetCurrentPractice()" class="text-blue-600 hover:underline font-bold">Ulangi Hitungan</button>
+                    </div>
+                </div>
+
+                <!-- Panel Kontrol Hasil Hitungan -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-md border border-slate-100 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-1">Bangun: <span id="practice-shape-name" class="text-blue-600">Segitiga Sama Sisi</span></h3>
+                        <p class="text-sm text-slate-500 mb-5">Sentuh elemen pada gambar di samping untuk mencatat hasil pengamatanmu.</p>
+
+                        <!-- Counter Cards -->
+                        <div class="space-y-4">
+                            <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-200 flex items-center justify-between">
+                                <div>
+                                    <span class="text-xs font-extrabold uppercase text-rose-600 block">Sisi Ditemukan</span>
+                                    <span class="text-xs text-rose-700">Klik garis tepi bangun</span>
+                                </div>
+                                <div class="text-3xl font-extrabold text-rose-700 bg-white px-4 py-2 rounded-xl shadow-sm border border-rose-100">
+                                    <span id="found-sides-count">0</span> / <span id="target-sides-count">3</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center justify-between">
+                                <div>
+                                    <span class="text-xs font-extrabold uppercase text-amber-600 block">Titik Sudut Ditemukan</span>
+                                    <span class="text-xs text-amber-700">Klik lingkaran di pojok bangun</span>
+                                </div>
+                                <div class="text-3xl font-extrabold text-amber-700 bg-white px-4 py-2 rounded-xl shadow-sm border border-amber-100">
+                                    <span id="found-vertices-count">0</span> / <span id="target-vertices-count">3</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kotak Feedback Praktik -->
+                        <div id="practice-feedback" class="hidden mt-5 p-4 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-sm font-bold animate-pop">
+                            🎉 Hebat! Kamu berhasil menemukan semua sisi dan titik sudutnya!
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex gap-3">
+                        <button id="practice-next-btn" onclick="nextPracticeStep()" disabled class="btn-tactile w-full py-3.5 rounded-2xl bg-slate-300 text-slate-500 font-bold text-sm transition cursor-not-allowed">
+                            Selesaikan Hitungan Dulu 🔒
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. TAHAP KLASIFIKASI (Drag-and-Drop Berdasarkan Sifat) -->
+        <section id="stage-classify" class="stage-section hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">Tahap 3 • Klasifikasi Sifat</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Kelompokkan Bangun Datar!</h2>
+                </div>
+                <button onclick="resetClassification()" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 shadow-sm">
+                    ↺ Acak Ulang Kartu
+                </button>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-100">
+                <p class="text-sm text-slate-600 mb-4">
+                    <strong>Instruksi:</strong> Seret (drag) kartu bangun datar di bawah ini ke dalam kotak kelompok yang sesuai dengan sifatnya. (Bisa juga diklik kartu lalu klik kotak tujuan untuk perangkat layar sentuh).
+                </p>
+
+                <!-- Bank Kartu Bangun Datar (Draggable) -->
+                <div class="bg-slate-100/80 p-4 rounded-2xl border-2 border-dashed border-slate-300 mb-6 min-h-[115px]">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2.5">Bank Bangun Datar (Seret ke kotak di bawah):</span>
+                    <div id="classify-bank" class="flex flex-wrap gap-3 justify-center sm:justify-start">
+                        <!-- Kartu bangun dirender via JS -->
+                    </div>
+                </div>
+
+                <!-- 3 Zona Drop Kategori Sifat -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Kategori 1 -->
+                    <div class="drop-zone rounded-2xl border-2 border-blue-300 bg-blue-50/50 p-4 min-h-[210px] flex flex-col"
+                         data-category="3-sisi"
+                         ondragover="handleDragOver(event)"
+                         ondragleave="handleDragLeave(event)"
+                         ondrop="handleDrop(event, '3-sisi')"
+                         onclick="handleZoneClick('3-sisi')">
+                        <div class="flex items-center gap-2 mb-2 pb-2 border-b border-blue-200">
+                            <span class="w-8 h-8 rounded-lg bg-blue-600 text-white font-bold flex items-center justify-center text-sm">3</span>
+                            <div>
+                                <h3 class="font-bold text-blue-900 text-sm">Memiliki 3 Sisi & 3 Sudut</h3>
+                                <p class="text-[11px] text-blue-700">Kelompok Segitiga</p>
+                            </div>
+                        </div>
+                        <div id="zone-3-sisi" class="flex-grow flex flex-wrap gap-2 content-start pt-1"></div>
+                    </div>
+
+                    <!-- Kategori 2 -->
+                    <div class="drop-zone rounded-2xl border-2 border-purple-300 bg-purple-50/50 p-4 min-h-[210px] flex flex-col"
+                         data-category="4-sisi"
+                         ondragover="handleDragOver(event)"
+                         ondragleave="handleDragLeave(event)"
+                         ondrop="handleDrop(event, '4-sisi')"
+                         onclick="handleZoneClick('4-sisi')">
+                        <div class="flex items-center gap-2 mb-2 pb-2 border-b border-purple-200">
+                            <span class="w-8 h-8 rounded-lg bg-purple-600 text-white font-bold flex items-center justify-center text-sm">4</span>
+                            <div>
+                                <h3 class="font-bold text-purple-900 text-sm">Memiliki 4 Sisi & 4 Sudut</h3>
+                                <p class="text-[11px] text-purple-700">Kelompok Segiempat</p>
+                            </div>
+                        </div>
+                        <div id="zone-4-sisi" class="flex-grow flex flex-wrap gap-2 content-start pt-1"></div>
+                    </div>
+
+                    <!-- Kategori 3 -->
+                    <div class="drop-zone rounded-2xl border-2 border-amber-300 bg-amber-50/50 p-4 min-h-[210px] flex flex-col"
+                         data-category="lengkung"
+                         ondragover="handleDragOver(event)"
+                         ondragleave="handleDragLeave(event)"
+                         ondrop="handleDrop(event, 'lengkung')"
+                         onclick="handleZoneClick('lengkung')">
+                        <div class="flex items-center gap-2 mb-2 pb-2 border-b border-amber-200">
+                            <span class="w-8 h-8 rounded-lg bg-amber-500 text-white font-bold flex items-center justify-center text-sm">◯</span>
+                            <div>
+                                <h3 class="font-bold text-amber-900 text-sm">Memiliki 1 Sisi Lengkung</h3>
+                                <p class="text-[11px] text-amber-700">Tidak memiliki titik sudut</p>
+                            </div>
+                        </div>
+                        <div id="zone-lengkung" class="flex-grow flex flex-wrap gap-2 content-start pt-1"></div>
+                    </div>
+                </div>
+
+                <!-- Status & Tombol Lanjut -->
+                <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-100">
+                    <div id="classify-status-msg" class="text-sm font-bold text-slate-600">
+                        Tersisa <span id="classify-remaining" class="text-blue-600">6</span> bangun datar untuk dikelompokkan.
+                    </div>
+                    <button id="classify-next-btn" onclick="navigateTo('quiz')" class="btn-tactile px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-2">
+                        <span>Lanjut ke Kuis Evaluasi</span>
+                        <span>🏆</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. TAHAP KUIS & FEEDBACK EVALUASI -->
+        <section id="stage-quiz" class="stage-section hidden">
+            <div class="max-w-3xl mx-auto">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-purple-700 bg-purple-100 px-3 py-1 rounded-full">Tahap 4 • Kuis Evaluasi</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Tantangan Detektif Geometri</h2>
+                    </div>
+                    <div class="bg-white px-4 py-2 rounded-2xl shadow-sm border border-slate-200 text-right">
+                        <span class="text-[11px] font-bold text-slate-400 uppercase block">Skor Saat Ini</span>
+                        <span id="quiz-score-display" class="text-xl font-extrabold text-purple-600">0</span>
+                    </div>
+                </div>
+
+                <!-- Kontainer Soal Kuis -->
+                <div id="quiz-card" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-100">
+                    <!-- Progress Bar Kuis -->
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full mb-6 overflow-hidden">
+                        <div id="quiz-progress-bar" class="bg-purple-600 h-full transition-all duration-300" style="width: 20%;"></div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-3">
+                        <span>Pertanyaan <span id="quiz-q-num">1</span> dari <span id="quiz-q-total">5</span></span>
+                        <span id="quiz-topic-tag" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Identifikasi Sifat</span>
+                    </div>
+
+                    <!-- Visual Ilustrasi Soal (Opsional) -->
+                    <div id="quiz-visual-box" class="my-4 flex justify-center">
+                        <!-- SVG Soal dirender jika ada -->
+                    </div>
+
+                    <h3 id="quiz-question-text" class="text-lg sm:text-xl font-bold text-slate-800 mb-6 leading-snug">
+                        Memuat pertanyaan...
+                    </h3>
+
+                    <!-- Pilihan Jawaban -->
+                    <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Opsi jawaban dirender via JS -->
+                    </div>
+
+                    <!-- Kotak Penjelasan / Feedback Langsung -->
+                    <div id="quiz-feedback-box" class="hidden mt-6 p-4 rounded-2xl border-2">
+                        <div class="flex items-start gap-3">
+                            <span id="quiz-fb-icon" class="text-2xl">✅</span>
+                            <div>
+                                <h4 id="quiz-fb-title" class="font-bold text-base">Jawaban Benar!</h4>
+                                <p id="quiz-fb-desc" class="text-sm mt-1">Penjelasan singkat.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-end">
+                        <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden btn-tactile px-6 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm">
+                            Pertanyaan Berikutnya →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kartu Hasil Akhir Kuis (Rapor & Sertifikat) -->
+                <div id="quiz-result-card" class="hidden bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-100 text-center animate-pop">
+                    <div id="result-trophy" class="text-6xl mb-3 inline-block animate-bounce">🏆</div>
+                    <span class="inline-block px-4 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-extrabold uppercase tracking-wider mb-2">
+                        Misi Selesai!
+                    </span>
+                    <h3 id="result-title" class="text-3xl font-bold text-slate-800 mb-2">Luar Biasa, Detektif Geometri!</h3>
+                    <p id="result-subtitle" class="text-slate-600 max-w-md mx-auto mb-6">
+                        Kamu telah menyelesaikan seluruh rangkaian eksplorasi, praktik, klasifikasi, dan kuis bangun datar.
+                    </p>
+
+                    <div class="max-w-sm mx-auto bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-purple-200 rounded-3xl p-6 mb-6">
+                        <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Skor Akhir Kamu</span>
+                        <div class="text-5xl font-extrabold text-purple-700 my-2"><span id="final-score-val">100</span><span class="text-2xl text-purple-400">/100</span></div>
+                        <p id="final-predicate" class="text-sm font-bold text-emerald-700 bg-emerald-100 inline-block px-3 py-1 rounded-full mt-1">
+                            Predikat: Sangat Mahir 🌟
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="restartQuiz()" class="btn-tactile px-6 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm">
+                            🔄 Ulangi Kuis
+                        </button>
+                        <button onclick="navigateTo('explore')" class="btn-tactile px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+                            🔍 Kembali Eksplorasi
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== TOAST NOTIFICATION (FEEDBACK CEPAT) ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="text-center py-4 text-xs text-slate-400 font-semibold">
+        Media Pembelajaran Interaktif Matematika • Desain TPACK (Teknologi, Pedagogi, Konten)
+    </footer>
+
+    <!-- ==================== LOGIKA APLIKASI & AUDIO SYNTH ==================== -->
+    <script>
+        /* =========================================================================
+           1. SISTEM AUDIO OFFLINE (Web Audio API - Tanpa File Eksternal)
+           ========================================================================= */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.15, delay = 0, vol = 0.2) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {
+                // Abaikan jika browser memblokir audio sebelum interaksi pertama
+            }
+        }
+
+        const SFX = {
+            click: () => playTone(520, 'sine', 0.08, 0, 0.15),
+            pop: () => playTone(680, 'triangle', 0.12, 0, 0.2),
+            correct: () => {
+                playTone(523.25, 'sine', 0.15, 0, 0.22);    // C5
+                playTone(659.25, 'sine', 0.15, 0.1, 0.22);  // E5
+                playTone(783.99, 'sine', 0.25, 0.2, 0.25);  // G5
+            },
+            wrong: () => {
+                playTone(240, 'sawtooth', 0.18, 0, 0.18);
+                playTone(190, 'sawtooth', 0.25, 0.15, 0.18);
+            },
+            fanfare: () => {
+                playTone(523.25, 'triangle', 0.15, 0, 0.25);
+                playTone(659.25, 'triangle', 0.15, 0.12, 0.25);
+                playTone(783.99, 'triangle', 0.15, 0.24, 0.25);
+                playTone(1046.50, 'triangle', 0.4, 0.36, 0.3);
+            }
+        };
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const btn = document.getElementById('sound-toggle');
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                btn.classList.replace('bg-slate-200', 'bg-amber-100');
+                btn.classList.replace('text-slate-500', 'text-amber-700');
+                SFX.click();
+                showToast('Efek suara diaktifkan', 'info');
+            } else {
+                icon.textContent = '🔇';
+                btn.classList.replace('bg-amber-100', 'bg-slate-200');
+                btn.classList.replace('text-amber-700', 'text-slate-500');
+                showToast('Efek suara dimatikan', 'info');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-700',
+                error: 'bg-rose-600 text-white border-rose-700',
+                info: 'bg-slate-800 text-white border-slate-900'
+            };
+            toast.className = `px-4 py-3 rounded-2xl shadow-lg border text-sm font-bold flex items-center gap-2 animate-pop ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${type === 'success' ? '✅' : type === 'error' ? '❌' : '💡'}</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 2400);
+        }
+
+        /* =========================================================================
+           2. BASIS DATA MATERI BANGUN DATAR (KONTEN TPACK)
+           ========================================================================= */
+        const SHAPES_DATA = [
+            {
+                id: 'persegi',
+                name: 'Persegi',
+                categoryBadge: 'Segiempat Beraturan',
+                classifyGroup: '4-sisi',
+                icon: '🟦',
+                color: '#3b82f6',
+                fill: '#dbeafe',
+                sides: 4,
+                vertices: 4,
+                properties: [
+                    'Memiliki 4 sisi yang sama panjang.',
+                    'Memiliki 4 titik sudut yang semuanya siku-siku (90°).',
+                    'Memiliki 2 diagonal yang sama panjang dan saling berpotongan tegak lurus.'
+                ],
+                examples: 'Papan catur, ubin lantai, jendela persegi, roti tawar.',
+                points: [[60, 60], [180, 60], [180, 180], [60, 180]],
+                isCircle: false
+            },
+            {
+                id: 'persegi-panjang',
+                name: 'Persegi Panjang',
+                categoryBadge: 'Segiempat',
+                classifyGroup: '4-sisi',
+                icon: '▭',
+                color: '#8b5cf6',
+                fill: '#ede9fe',
+                sides: 4,
+                vertices: 4,
+                properties: [
+                    'Memiliki 4 sisi, dengan 2 pasang sisi yang berhadapan sama panjang.',
+                    'Memiliki 4 titik sudut siku-siku (90°).',
+                    'Sisi yang berhadapan sejajar.'
+                ],
+                examples: 'Papan tulis, pintu rumah, buku tulis, layar ponsel.',
+                points: [[40, 75], [200, 75], [200, 165], [40, 165]],
+                isCircle: false
+            },
+            {
+                id: 'segitiga',
+                name: 'Segitiga Sama Sisi',
+                categoryBadge: 'Segitiga',
+                classifyGroup: '3-sisi',
+                icon: '🔺',
+                color: '#10b981',
+                fill: '#d1fae5',
+                sides: 3,
+                vertices: 3,
+                properties: [
+                    'Memiliki 3 sisi yang ketiganya sama panjang.',
+                    'Memiliki 3 titik sudut yang sama besar (masing-masing 60°).',
+                    'Memiliki 3 sumbu simetri.'
+                ],
+                examples: 'Rambu lalu lintas peringatan, potongan pizza, penggaris segitiga.',
+                points: [[120, 45], [200, 185], [40, 185]],
+                isCircle: false
+            },
+            {
+                id: 'lingkaran',
+                name: 'Lingkaran',
+                categoryBadge: 'Bangun Lengkung',
+                classifyGroup: 'lengkung',
+                icon: '🟡',
+                color: '#f59e0b',
+                fill: '#fef3c7',
+                sides: 1,
+                vertices: 0,
+                properties: [
+                    'Hanya memiliki 1 sisi lengkung yang tertutup.',
+                    'Tidak memiliki titik sudut (0 sudut).',
+                    'Jarak dari titik pusat ke setiap tepi selalu sama (jari-jari).'
+                ],
+                examples: 'Roda sepeda, jam dinding bulat, uang koin, piring.',
+                points: [],
+                isCircle: true
+            },
+            {
+                id: 'belah-ketupat',
+                name: 'Belah Ketupat',
+                categoryBadge: 'Segiempat',
+                classifyGroup: '4-sisi',
+                icon: '💠',
+                color: '#ec4899',
+                fill: '#fce7f3',
+                sides: 4,
+                vertices: 4,
+                properties: [
+                    'Memiliki 4 sisi yang sama panjang.',
+                    'Sudut-sudut yang berhadapan sama besar.',
+                    'Kedua diagonalnya saling berpotongan tegak lurus.'
+                ],
+                examples: 'Ketupat lebaran, motif batik, layang-layang hias simetris.',
+                points: [[120, 40], [190, 120], [120, 200], [50, 120]],
+                isCircle: false
+            },
+            {
+                id: 'trapesium',
+                name: 'Trapesium',
+                categoryBadge: 'Segiempat',
+                classifyGroup: '4-sisi',
+                icon: '⏢',
+                color: '#06b6d4',
+                fill: '#cffafe',
+                sides: 4,
+                vertices: 4,
+                properties: [
+                    'Memiliki 4 sisi dan 4 titik sudut.',
+                    'Memiliki tepat sepasang sisi yang sejajar (sisi atas dan bawah).',
+                    'Jumlah sudut yang berdekatan di antara dua sisi sejajar adalah 180°.'
+                ],
+                examples: 'Atap rumah bagian samping, perahu kertas, pot bunga.',
+                points: [[75, 70], [165, 70], [205, 175], [35, 175]],
+                isCircle: false
+            }
+        ];
+
+        /* =========================================================================
+           3. NAVIGASI ALUR PEMBELAJARAN
+           ========================================================================= */
+        let currentStage = 'intro';
+
+        function navigateTo(stageId) {
+            SFX.click();
+            currentStage = stageId;
+
+            // Sembunyikan semua stage
+            document.querySelectorAll('.stage-section').forEach(sec => sec.classList.add('hidden'));
+            // Tampilkan stage terpilih
+            const target = document.getElementById(`stage-${stageId}`);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.add('animate-pop');
+            }
+
+            // Update styling tombol navigasi
+            document.querySelectorAll('.nav-pill').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-slate-100', 'text-slate-600');
+            });
+            const activeNav = document.getElementById(`nav-${stageId}`);
+            if (activeNav) {
+                activeNav.classList.remove('bg-slate-100', 'text-slate-600');
+                activeNav.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+            }
+
+            // Inisialisasi khusus per stage
+            if (stageId === 'explore') renderExploreStage();
+            if (stageId === 'practice') initPracticeStage();
+            if (stageId === 'classify') initClassifyStage();
+            if (stageId === 'quiz') initQuizStage();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startMission() {
+            SFX.fanfare();
+            navigateTo('explore');
+        }
+
+        /* =========================================================================
+           4. LOGIKA TAHAP 1: EKSPLORASI INTERAKTIF
+           ========================================================================= */
+        let selectedShapeId = 'persegi';
+        let showSidesHighlight = true;
+        let showVerticesHighlight = true;
+
+        function renderExploreStage() {
+            const listContainer = document.getElementById('shape-selector-list');
+            listContainer.innerHTML = '';
+
+            SHAPES_DATA.forEach(shape => {
+                const isSelected = shape.id === selectedShapeId;
+                const btn = document.createElement('button');
+                btn.onclick = () => {
+                    SFX.pop();
+                    selectedShapeId = shape.id;
+                    renderExploreStage();
+                };
+                btn.className = `p-3 rounded-2xl text-left font-bold text-sm flex items-center gap-2.5 transition border-2 ${
+                    isSelected
+                        ? 'bg-blue-50 border-blue-500 text-blue-800 shadow-sm'
+                        : 'bg-slate-50 border-transparent text-slate-600 hover:bg-slate-100'
+                }`;
+                btn.innerHTML = `
+                    <span class="text-xl">${shape.icon}</span>
+                    <span class="truncate">${shape.name}</span>
+                `;
+                listContainer.appendChild(btn);
+            });
+
+            updateExploreDetails();
+        }
+
+        function updateExploreDetails() {
+            const shape = SHAPES_DATA.find(s => s.id === selectedShapeId) || SHAPES_DATA[0];
+
+            document.getElementById('explore-badge').textContent = shape.categoryBadge;
+            document.getElementById('info-icon-box').textContent = shape.icon;
+            document.getElementById('info-title').textContent = shape.name;
+            document.getElementById('info-subtitle').textContent = shape.categoryBadge;
+            document.getElementById('info-sides').textContent = shape.sides;
+            document.getElementById('info-vertices').textContent = shape.vertices;
+            document.getElementById('info-examples').textContent = shape.examples;
+
+            const propList = document.getElementById('info-properties');
+            propList.innerHTML = shape.properties.map(p => `<li>${p}</li>`).join('');
+
+            // Render SVG Bangun Datar di Kanvas
+            const wrapper = document.getElementById('explore-canvas-wrapper');
+            let svgContent = '';
+
+            if (shape.isCircle) {
+                const strokeCol = showSidesHighlight ? '#f43f5e' : shape.color;
+                svgContent = `
+                    <svg width="240" height="240" viewBox="0 0 240 240">
+                        <circle cx="120" cy="120" r="75" fill="${shape.fill}" stroke="${strokeCol}" stroke-width="6" />
+                        <circle cx="120" cy="120" r="4" fill="#64748b" />
+                        <text x="120" y="138" text-anchor="middle" font-size="11" font-weight="bold" fill="#475569">Titik Pusat</text>
+                        ${showSidesHighlight ? `<text x="120" y="34" text-anchor="middle" font-size="12" font-weight="bold" fill="#e11d48">1 Sisi Lengkung</text>` : ''}
+                    </svg>
+                `;
+            } else {
+                const ptsStr = shape.points.map(p => p.join(',')).join(' ');
+                const strokeCol = showSidesHighlight ? '#f43f5e' : shape.color;
+
+                // Buat label nomor sisi di tengah tiap garis
+                let sideLabels = '';
+                if (showSidesHighlight) {
+                    for (let i = 0; i < shape.points.length; i++) {
+                        const p1 = shape.points[i];
+                        const p2 = shape.points[(i + 1) % shape.points.length];
+                        const mx = (p1[0] + p2[0]) / 2;
+                        const my = (p1[1] + p2[1]) / 2;
+                        sideLabels += `
+                            <circle cx="${mx}" cy="${my}" r="10" fill="#f43f5e" />
+                            <text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="11" font-weight="bold" fill="white">S${i + 1}</text>
+                        `;
+                    }
+                }
+
+                // Buat titik sudut
+                let vertexDots = '';
+                if (showVerticesHighlight) {
+                    shape.points.forEach((p, idx) => {
+                        vertexDots += `
+                            <circle cx="${p[0]}" cy="${p[1]}" r="9" fill="#f59e0b" stroke="white" stroke-width="2" />
+                            <text x="${p[0]}" y="${p[1] - 13}" text-anchor="middle" font-size="11" font-weight="bold" fill="#b45309">∠${idx + 1}</text>
+                        `;
+                    });
+                }
+
+                svgContent = `
+                    <svg width="240" height="240" viewBox="0 0 240 240">
+                        <polygon points="${ptsStr}" fill="${shape.fill}" stroke="${strokeCol}" stroke-width="5" stroke-linejoin="round" />
+                        ${sideLabels}
+                        ${vertexDots}
+                    </svg>
+                `;
+            }
+
+            wrapper.innerHTML = svgContent;
+            updateExploreTransform();
+        }
+
+        function updateExploreTransform() {
+            const zoom = document.getElementById('zoom-slider').value;
+            const rot = document.getElementById('rotate-slider').value;
+            const wrapper = document.getElementById('explore-canvas-wrapper');
+
+            wrapper.style.transform = `scale(${zoom}) rotate(${rot}deg)`;
+            document.getElementById('zoom-val-text').textContent = `${parseFloat(zoom).toFixed(1)}x`;
+            document.getElementById('rot-val-text').textContent = `${rot}°`;
+            document.getElementById('scale-label').textContent = `${Math.round(zoom * 100)}%`;
+            document.getElementById('rotate-label').textContent = `${rot}°`;
+        }
+
+        function resetExploreTransform() {
+            SFX.click();
+            document.getElementById('zoom-slider').value = 1;
+            document.getElementById('rotate-slider').value = 0;
+            updateExploreTransform();
+        }
+
+        function toggleFeature(type) {
+            SFX.click();
+            if (type === 'sides') {
+                showSidesHighlight = !showSidesHighlight;
+                const btn = document.getElementById('toggle-sides-btn');
+                btn.className = showSidesHighlight
+                    ? 'flex-1 py-2 px-3 rounded-xl text-xs font-bold border-2 border-rose-500 bg-rose-500 text-white transition flex items-center justify-center gap-1.5'
+                    : 'flex-1 py-2 px-3 rounded-xl text-xs font-bold border-2 border-slate-300 bg-white text-slate-600 transition flex items-center justify-center gap-1.5';
+            } else {
+                showVerticesHighlight = !showVerticesHighlight;
+                const btn = document.getElementById('toggle-vertices-btn');
+                btn.className = showVerticesHighlight
+                    ? 'flex-1 py-2 px-3 rounded-xl text-xs font-bold border-2 border-amber-500 bg-amber-500 text-white transition flex items-center justify-center gap-1.5'
+                    : 'flex-1 py-2 px-3 rounded-xl text-xs font-bold border-2 border-slate-300 bg-white text-slate-600 transition flex items-center justify-center gap-1.5';
+            }
+            updateExploreDetails();
+        }
+
+        /* =========================================================================
+           5. LOGIKA TAHAP 2: PRAKTIK MENGHITUNG SISI & SUDUT
+           ========================================================================= */
+        const PRACTICE_LIST = ['segitiga', 'persegi', 'trapesium', 'lingkaran'];
+        let practiceIdx = 0;
+        let clickedSides = new Set();
+        let clickedVertices = new Set();
+
+        function initPracticeStage() {
+            practiceIdx = 0;
+            loadPracticeChallenge();
+        }
+
+        function resetCurrentPractice() {
+            SFX.click();
+            loadPracticeChallenge();
+        }
+
+        function loadPracticeChallenge() {
+            const shapeId = PRACTICE_LIST[practiceIdx];
+            const shape = SHAPES_DATA.find(s => s.id === shapeId);
+            clickedSides.clear();
+            clickedVertices.clear();
+
+            document.getElementById('practice-step-num').textContent = practiceIdx + 1;
+            document.getElementById('practice-total-num').textContent = PRACTICE_LIST.length;
+            document.getElementById('practice-shape-name').textContent = shape.name;
+
+            document.getElementById('found-sides-count').textContent = '0';
+            document.getElementById('target-sides-count').textContent = shape.sides;
+            document.getElementById('found-vertices-count').textContent = '0';
+            document.getElementById('target-vertices-count').textContent = shape.vertices;
+
+            document.getElementById('practice-feedback').classList.add('hidden');
+            const nextBtn = document.getElementById('practice-next-btn');
+            nextBtn.disabled = true;
+            nextBtn.className = 'btn-tactile w-full py-3.5 rounded-2xl bg-slate-300 text-slate-500 font-bold text-sm transition cursor-not-allowed';
+            nextBtn.textContent = 'Selesaikan Hitungan Dulu 🔒';
+
+            const container = document.getElementById('practice-svg-container');
+
+            if (shape.isCircle) {
+                document.getElementById('practice-instruction').textContent =
+                    'Lingkaran tidak punya titik sudut (0). Klik garis keliling lengkungnya untuk menghitung sisinya!';
+                container.innerHTML = `
+                    <svg width="260" height="260" viewBox="0 0 240 240">
+                        <circle cx="120" cy="120" r="78" fill="${shape.fill}" />
+                        <circle id="prac-side-0" cx="120" cy="120" r="78" fill="none" stroke="#94a3b8" stroke-width="12"
+                                class="cursor-pointer hover:stroke-rose-400 transition"
+                                onclick="handlePracticeClick('side', 0, ${shape.sides}, ${shape.vertices})" />
+                        <text x="120" y="125" text-anchor="middle" font-size="13" font-weight="bold" fill="#475569" pointer-events="none">Klik Garis Tepiku!</text>
+                    </svg>
+                `;
+            } else {
+                document.getElementById('practice-instruction').textContent =
+                    'Klik semua garis SISI (tepi) dan titik SUDUT (pojok) pada bangun di bawah ini untuk menghitungnya!';
+                const ptsStr = shape.points.map(p => p.join(',')).join(' ');
+                let linesHtml = '';
+                for (let i = 0; i < shape.points.length; i++) {
+                    const p1 = shape.points[i];
+                    const p2 = shape.points[(i + 1) % shape.points.length];
+                    linesHtml += `
+                        <line id="prac-side-${i}" x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}"
+                              stroke="#94a3b8" stroke-width="12" stroke-linecap="round"
+                              class="cursor-pointer hover:stroke-rose-400 transition"
+                              onclick="handlePracticeClick('side', ${i}, ${shape.sides}, ${shape.vertices})" />
+                    `;
+                }
+
+                let verticesHtml = '';
+                shape.points.forEach((p, idx) => {
+                    verticesHtml += `
+                        <circle id="prac-vertex-${idx}" cx="${p[0]}" cy="${p[1]}" r="13"
+                                fill="#fbbf24" stroke="#ffffff" stroke-width="3"
+                                class="cursor-pointer hover:scale-110 transition"
+                                onclick="handlePracticeClick('vertex', ${idx}, ${shape.sides}, ${shape.vertices})" />
+                    `;
+                });
+
+                container.innerHTML = `
+                    <svg width="260" height="260" viewBox="0 0 240 240">
+                        <polygon points="${ptsStr}" fill="${shape.fill}" />
+                        ${linesHtml}
+                        ${verticesHtml}
+                    </svg>
+                `;
+            }
+        }
+
+        function handlePracticeClick(kind, index, targetSides, targetVertices) {
+            if (kind === 'side') {
+                if (!clickedSides.has(index)) {
+                    clickedSides.add(index);
+                    SFX.pop();
+                    const el = document.getElementById(`prac-side-${index}`);
+                    if (el) el.setAttribute('stroke', '#10b981');
+                    document.getElementById('found-sides-count').textContent = clickedSides.size;
+                }
+            } else if (kind === 'vertex') {
+                if (!clickedVertices.has(index)) {
+                    clickedVertices.add(index);
+                    SFX.pop();
+                    const el = document.getElementById(`prac-vertex-${index}`);
+                    if (el) el.setAttribute('fill', '#10b981');
+                    document.getElementById('found-vertices-count').textContent = clickedVertices.size;
+                }
+            }
+
+            // Cek jika semua sisi dan sudut sudah ditemukan
+            if (clickedSides.size === targetSides && clickedVertices.size === targetVertices) {
+                SFX.correct();
+                document.getElementById('practice-feedback').classList.remove('hidden');
+                const nextBtn = document.getElementById('practice-next-btn');
+                nextBtn.disabled = false;
+                nextBtn.className = 'btn-tactile w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition cursor-pointer';
+                nextBtn.textContent = practiceIdx < PRACTICE_LIST.length - 1
+                    ? 'Bangun Berikutnya →'
+                    : 'Lanjut ke Tahap Klasifikasi 🗂️';
+            }
+        }
+
+        function nextPracticeStep() {
+            if (practiceIdx < PRACTICE_LIST.length - 1) {
+                SFX.click();
+                practiceIdx++;
+                loadPracticeChallenge();
+            } else {
+                navigateTo('classify');
+            }
+        }
+
+        /* =========================================================================
+           6. LOGIKA TAHAP 3: KLASIFIKASI DRAG-AND-DROP
+           ========================================================================= */
+        let draggedShapeId = null;
+        let selectedTouchCardId = null; // Fallback klik-ke-klik untuk perangkat mobile/tablet
+        let remainingClassifyCount = 6;
+
+        function initClassifyStage() {
+            resetClassification(false);
+        }
+
+        function resetClassification(playSound = true) {
+            if (playSound) SFX.click();
+            draggedShapeId = null;
+            selectedTouchCardId = null;
+            remainingClassifyCount = SHAPES_DATA.length;
+
+            document.getElementById('zone-3-sisi').innerHTML = '';
+            document.getElementById('zone-4-sisi').innerHTML = '';
+            document.getElementById('zone-lengkung').innerHTML = '';
+            updateClassifyCounter();
+
+            const bank = document.getElementById('classify-bank');
+            bank.innerHTML = '';
+
+            // Acak urutan bangun datar
+            const shuffled = [...SHAPES_DATA].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(shape => {
+                const card = document.createElement('div');
+                card.id = `drag-card-${shape.id}`;
+                card.draggable = true;
+                card.className = 'draggable-item bg-white px-4 py-3 rounded-2xl shadow-sm border-2 border-slate-200 flex items-center gap-2.5 font-bold text-sm text-slate-700 hover:border-blue-400';
+                card.innerHTML = `
+                    <span class="text-2xl">${shape.icon}</span>
+                    <span>${shape.name}</span>
+                `;
+
+                // Event Drag Desktop
+                card.addEventListener('dragstart', (e) => {
+                    draggedShapeId = shape.id;
+                    e.dataTransfer.setData('text/plain', shape.id);
+                    setTimeout(() => card.classList.add('opacity-50'), 0);
+                });
+                card.addEventListener('dragend', () => {
+                    card.classList.remove('opacity-50');
+                });
+
+                // Event Klik Tap (Untuk HP / Layar Sentuh)
+                card.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    SFX.click();
+                    document.querySelectorAll('.draggable-item').forEach(c => c.classList.remove('ring-4', 'ring-blue-400'));
+                    if (selectedTouchCardId === shape.id) {
+                        selectedTouchCardId = null;
+                    } else {
+                        selectedTouchCardId = shape.id;
+                        card.classList.add('ring-4', 'ring-blue-400');
+                        showToast(`Terpilih: ${shape.name}. Klik kotak kategori tujuan!`, 'info');
+                    }
+                });
+
+                bank.appendChild(card);
+            });
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        function handleDrop(e, targetCategory) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            const shapeId = e.dataTransfer.getData('text/plain') || draggedShapeId;
+            if (shapeId) {
+                validateClassification(shapeId, targetCategory);
+            }
+        }
+
+        function handleZoneClick(targetCategory) {
+            if (selectedTouchCardId) {
+                validateClassification(selectedTouchCardId, targetCategory);
+                selectedTouchCardId = null;
+            }
+        }
+
+        function validateClassification(shapeId, targetCategory) {
+            const shape = SHAPES_DATA.find(s => s.id === shapeId);
+            const cardEl = document.getElementById(`drag-card-${shapeId}`);
+            if (!shape || !cardEl) return;
+
+            if (shape.classifyGroup === targetCategory) {
+                // Jawaban Benar!
+                SFX.correct();
+                cardEl.draggable = false;
+                cardEl.classList.remove('draggable-item', 'ring-4', 'ring-blue-400', 'border-slate-200');
+                cardEl.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-900', 'animate-pop');
+                cardEl.innerHTML = `<span>✅</span><span>${shape.icon} ${shape.name}</span>`;
+                // Hapus listener klik lama dengan mengkloning node
+                const cleanCard = cardEl.cloneNode(true);
+                cardEl.remove();
+
+                document.getElementById(`zone-${targetCategory}`).appendChild(cleanCard);
+                remainingClassifyCount--;
+                updateClassifyCounter();
+                showToast(`Tepat! ${shape.name} masuk kategori tersebut.`, 'success');
+            } else {
+                // Jawaban Salah!
+                SFX.wrong();
+                cardEl.classList.add('animate-shake', 'border-rose-500');
+                setTimeout(() => cardEl.classList.remove('animate-shake', 'border-rose-500'), 500);
+                showToast(`Kurang tepat! Periksa lagi jumlah sisi & sudut ${shape.name}.`, 'error');
+            }
+        }
+
+        function updateClassifyCounter() {
+            const statusEl = document.getElementById('classify-status-msg');
+            if (remainingClassifyCount > 0) {
+                statusEl.innerHTML = `Tersisa <span class="text-blue-600">${remainingClassifyCount}</span> bangun datar untuk dikelompokkan.`;
+            } else {
+                SFX.fanfare();
+                statusEl.innerHTML = `<span class="text-emerald-600">🎉 Luar biasa! Semua bangun datar berhasil dikelompokkan dengan benar!</span>`;
+            }
+        }
+
+        /* =========================================================================
+           7. LOGIKA TAHAP 4: KUIS EVALUASI & FEEDBACK
+           ========================================================================= */
+        const QUIZ_QUESTIONS = [
+            {
+                tag: 'Sifat Segiempat',
+                question: 'Aku adalah bangun datar yang memiliki 4 sisi sama panjang dan 4 titik sudut siku-siku (90°). Siapakah aku?',
+                visualSvg: `<svg width="100" height="100" viewBox="0 0 100 100"><rect x="20" y="20" width="60" height="60" fill="#dbeafe" stroke="#3b82f6" stroke-width="4"/></svg>`,
+                options: ['Persegi', 'Segitiga Sama Sisi', 'Lingkaran', 'Trapesium'],
+                answerIndex: 0,
+                explanation: 'Persegi memiliki 4 sisi yang semuanya sama panjang dan 4 sudut siku-siku (90°).'
+            },
+            {
+                tag: 'Jumlah Sisi & Sudut',
+                question: 'Berapakah jumlah titik sudut yang dimiliki oleh bangun datar Lingkaran?',
+                visualSvg: `<svg width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="35" fill="#fef3c7" stroke="#f59e0b" stroke-width="4"/></svg>`,
+                options: ['1 titik sudut', '2 titik sudut', '0 (Tidak memiliki sudut)', '4 titik sudut'],
+                answerIndex: 2,
+                explanation: 'Lingkaran hanya tersusun dari 1 sisi lengkung tertutup sehingga tidak memiliki pojok atau titik sudut (0).'
+            },
+            {
+                tag: 'Identifikasi Sifat',
+                question: 'Perhatikan sifat berikut: "Memiliki 4 sisi, namun hanya memiliki TEPAT SEPASANG sisi yang sejajar." Bangun apakah itu?',
+                visualSvg: `<svg width="120" height="90" viewBox="0 0 120 90"><polygon points="35,20 85,20 105,70 15,70" fill="#cffafe" stroke="#06b6d4" stroke-width="4"/></svg>`,
+                options: ['Persegi Panjang', 'Belah Ketupat', 'Trapesium', 'Segitiga'],
+                answerIndex: 2,
+                explanation: 'Trapesium adalah segiempat yang memiliki tepat sepasang sisi yang sejajar (sisi atas dan sisi bawah).'
+            },
+            {
+                tag: 'Sifat Segitiga',
+                question: 'Rambu lalu lintas peringatan berbentuk segitiga sama sisi. Berapa jumlah sisi dan sudut yang dimilikinya?',
+                visualSvg: `<svg width="100" height="100" viewBox="0 0 100 100"><polygon points="50,15 88,82 12,82" fill="#d1fae5" stroke="#10b981" stroke-width="4"/></svg>`,
+                options: ['3 sisi dan 3 sudut', '3 sisi dan 4 sudut', '4 sisi dan 3 sudut', '2 sisi dan 3 sudut'],
+                answerIndex: 0,
+                explanation: 'Setiap bangun segitiga selalu memiliki 3 buah sisi dan 3 buah titik sudut.'
+            },
+            {
+                tag: 'Perbandingan Bangun',
+                question: 'Apa persamaan utama antara Persegi dan Belah Ketupat?',
+                visualSvg: `<svg width="140" height="80" viewBox="0 0 140 80"><rect x="15" y="15" width="45" height="45" fill="#dbeafe" stroke="#3b82f6" stroke-width="3"/><polygon points="105,10 130,38 105,66 80,38" fill="#fce7f3" stroke="#ec4899" stroke-width="3"/></svg>`,
+                options: [
+                    'Keduanya memiliki 3 sisi',
+                    'Keempat sisinya sama panjang',
+                    'Keduanya memiliki sisi lengkung',
+                    'Semua sudutnya selalu 60°'
+                ],
+                answerIndex: 1,
+                explanation: 'Baik Persegi maupun Belah Ketupat sama-sama memiliki 4 sisi yang keempat sisinya sama panjang!'
+            }
+        ];
+
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        function initQuizStage() {
+            restartQuiz(false);
+        }
+
+        function restartQuiz(playSound = true) {
+            if (playSound) SFX.click();
+            currentQuizIdx = 0;
+            quizScore = 0;
+            document.getElementById('quiz-score-display').textContent = '0';
+            document.getElementById('quiz-result-card').classList.add('hidden');
+            document.getElementById('quiz-card').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            quizAnswered = false;
+            const q = QUIZ_QUESTIONS[currentQuizIdx];
+            const total = QUIZ_QUESTIONS.length;
+
+            document.getElementById('quiz-q-num').textContent = currentQuizIdx + 1;
+            document.getElementById('quiz-q-total').textContent = total;
+            document.getElementById('quiz-topic-tag').textContent = q.tag;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuizIdx + 1) / total) * 100}%`;
+            document.getElementById('quiz-question-text').textContent = q.question;
+            document.getElementById('quiz-visual-box').innerHTML = q.visualSvg || '';
+
+            document.getElementById('quiz-feedback-box').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const optionsGrid = document.getElementById('quiz-options-grid');
+            optionsGrid.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.id = `quiz-opt-${idx}`;
+                btn.onclick = () => selectQuizOption(idx);
+                btn.className = 'btn-tactile p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-purple-50 hover:border-purple-400 text-left font-bold text-slate-700 flex items-center gap-3 transition';
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-purple-700 flex items-center justify-center font-extrabold text-sm shrink-0">${letters[idx]}</span>
+                    <span class="text-sm sm:text-base">${optText}</span>
+                `;
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function selectQuizOption(selectedIdx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const q = QUIZ_QUESTIONS[currentQuizIdx];
+            const isCorrect = selectedIdx === q.answerIndex;
+            const fbBox = document.getElementById('quiz-feedback-box');
+            const fbIcon = document.getElementById('quiz-fb-icon');
+            const fbTitle = document.getElementById('quiz-fb-title');
+            const fbDesc = document.getElementById('quiz-fb-desc');
+
+            // Kunci semua tombol & warnai jawaban
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`quiz-opt-${idx}`);
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-purple-50', 'hover:border-purple-400');
+
+                if (idx === q.answerIndex) {
+                    btn.classList.remove('bg-slate-50', 'border-slate-200');
+                    btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.remove('bg-slate-50', 'border-slate-200');
+                    btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                } else {
+                    btn.classList.add('opacity-60');
+                }
+            });
+
+            fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900');
+
+            if (isCorrect) {
+                SFX.correct();
+                quizScore += 20;
+                document.getElementById('quiz-score-display').textContent = quizScore;
+                fbBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'animate-pop');
+                fbIcon.textContent = '🎉';
+                fbTitle.textContent = 'Tepat Sekali! (+20 Poin)';
+            } else {
+                SFX.wrong();
+                fbBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900', 'animate-shake');
+                fbIcon.textContent = '💡';
+                fbTitle.textContent = 'Kurang Tepat, Ayo Pelajari!';
+            }
+
+            fbDesc.textContent = q.explanation;
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.textContent = currentQuizIdx < QUIZ_QUESTIONS.length - 1
+                ? 'Pertanyaan Berikutnya →'
+                : 'Lihat Hasil Akhir 🏆';
+        }
+
+        function nextQuizQuestion() {
+            SFX.click();
+            if (currentQuizIdx < QUIZ_QUESTIONS.length - 1) {
+                currentQuizIdx++;
+                renderQuizQuestion();
+            } else {
+                showQuizResults();
+            }
+        }
+
+        function showQuizResults() {
+            SFX.fanfare();
+            document.getElementById('quiz-card').classList.add('hidden');
+            const resCard = document.getElementById('quiz-result-card');
+            resCard.classList.remove('hidden');
+
+            document.getElementById('final-score-val').textContent = quizScore;
+            const predEl = document.getElementById('final-predicate');
+            const titleEl = document.getElementById('result-title');
+
+            if (quizScore >= 80) {
+                titleEl.textContent = 'Luar Biasa, Master Geometri!';
+                predEl.textContent = 'Predikat: Sangat Mahir 🌟';
+                predEl.className = 'text-sm font-bold text-emerald-700 bg-emerald-100 inline-block px-4 py-1.5 rounded-full mt-1';
+            } else if (quizScore >= 60) {
+                titleEl.textContent = 'Bagus Sekali, Detektif!';
+                predEl.textContent = 'Predikat: Cakap 👍';
+                predEl.className = 'text-sm font-bold text-blue-700 bg-blue-100 inline-block px-4 py-1.5 rounded-full mt-1';
+            } else {
+                titleEl.textContent = 'Tetap Semangat Belajar!';
+                predEl.textContent = 'Predikat: Perlu Berlatih Lagi 💪';
+                predEl.className = 'text-sm font-bold text-amber-700 bg-amber-100 inline-block px-4 py-1.5 rounded-full mt-1';
+            }
+        }
+
+        // Inisialisasi awal saat halaman selesai dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            renderExploreStage();
+        });
+    </script>
+</body>
+</html>
